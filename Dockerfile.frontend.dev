@@ -1,0 +1,15 @@
+FROM docker.1ms.run/node:20-alpine
+
+WORKDIR /app
+
+# 创建启动脚本：检查并安装依赖
+RUN echo '#!/bin/sh' > /entrypoint.sh && \
+    echo 'if [ ! -d "node_modules" ] || [ -z "$(ls -A node_modules 2>/dev/null)" ]; then' >> /entrypoint.sh && \
+    echo '  echo "Installing dependencies..."' >> /entrypoint.sh && \
+    echo '  npm install' >> /entrypoint.sh && \
+    echo 'fi' >> /entrypoint.sh && \
+    echo 'exec "$@"' >> /entrypoint.sh && \
+    chmod +x /entrypoint.sh
+
+ENTRYPOINT ["/entrypoint.sh"]
+CMD ["npm", "run", "dev", "--", "--host"]
