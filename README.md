@@ -34,3 +34,34 @@ docker compose up -d
 # 强制重新构建
 docker compose build --no-cache
 ```
+```bash
+#重启服务
+docker compose down
+docker compose up -d
+```
+
+```bash
+# 删除数据卷并重新初始化（会删除所有数据卷，包括 node_modules）
+docker compose down -v
+docker compose up -d
+```
+
+## 数据库重置
+
+### 快速重置数据库（推荐）
+使用提供的脚本，只删除 MySQL 数据卷并重新初始化：
+
+```bash
+./reset-db.ps1
+```
+
+
+## 查看 LOG
+
+```bash
+docker ps
+docker logs ansure-backend --tail 50
+docker logs ansure-frontend --tail 50
+docker logs ansure-mysql --tail 30
+docker logs ansure-redis --tail 30
+```
