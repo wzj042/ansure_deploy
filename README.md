@@ -27,3 +27,10 @@ git clone https://github.com/wzj042/wlinsk-ai-aq-frontend aq-frontend
 # 启动容器
 docker compose up -d
 ```
+
+## 启动命令
+
+```bash
+# 强制重新构建
+docker compose build --no-cache
+```

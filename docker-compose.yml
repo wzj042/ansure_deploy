@@ -23,6 +23,7 @@ services:
       - app-net
 
   backend:
+    image: ansure-backend:dev
     build:
       context: ../ansure-backend
       dockerfile: ../deploy/Dockerfile.backend.dev
@@ -46,6 +47,7 @@ services:
       - app-net
 
   frontend:
+    image: ansure-frontend:dev
     build:
       context: ../aq-frontend
       dockerfile: ../deploy/Dockerfile.frontend.dev
