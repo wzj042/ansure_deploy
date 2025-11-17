@@ -5,12 +5,18 @@ services:
     container_name: ansure-mysql
     environment:
       MYSQL_ROOT_PASSWORD: root
-      MYSQL_DATABASE: wlinsk-ai-aq
+      # 不设置 MYSQL_DATABASE，让 init.sql 完全控制数据库创建
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
     ports:
       - "3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
       - ../ansure-backend/sql:/docker-entrypoint-initdb.d
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
     networks:
       - app-net
 
@@ -35,14 +41,18 @@ services:
       - ~/.m2:/root/.m2
     environment:
       SPRING_PROFILES_ACTIVE: dev
-      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/wlinsk-ai-aq?useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/wlinsk-ai-aq?useUnicode=true&characterEncoding=utf-8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
       SPRING_DATASOURCE_USERNAME: root
       SPRING_DATASOURCE_PASSWORD: root
-      SPRING_REDIS_HOST: redis
-      SPRING_REDIS_PORT: 6379
+      SPRING_DATA_REDIS_HOST: redis
+      SPRING_DATA_REDIS_PORT: 6379
+      SPRING_REDISSON_SINGLE_HOST: redis
+      SPRING_REDISSON_SINGLE_PORT: 6379
     depends_on:
-      - mysql
-      - redis
+      mysql:
+        condition: service_healthy
+      redis:
+        condition: service_started
     networks:
       - app-net
 
@@ -58,7 +68,7 @@ services:
       - ../aq-frontend:/app
       - node_modules:/app/node_modules
     environment:
-      VITE_APP_BASE_URL: http://localhost:18080/api
+      VITE_REQUEST_HOST: http://localhost:18080/api
     depends_on:
       - backend
     networks:
